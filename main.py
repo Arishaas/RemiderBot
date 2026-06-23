@@ -1,13 +1,19 @@
 import asyncio
-from bot import dp
+from bot import dp, bot
 from data_base import init_db
 from scheduler import check_holidays, reset_flags
+from datetime import datetime
 
 
 async def scheduler():
+    last_day = False
     while True:
+        now = datetime.now()
         await check_holidays()
-        await reset_flags()
+        if last_day != now.day:
+            await reset_flags()
+            last_day = now.day
+
         await asyncio.sleep(60)
 
 
@@ -16,7 +22,7 @@ async def main():
 
     asyncio.create_task(scheduler())
 
-    await dp.start_polling()
+    await dp.start_polling(bot)
 
 
 if __name__ == "__main__":

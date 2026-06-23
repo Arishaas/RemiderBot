@@ -34,7 +34,7 @@ async def reset_flags():
 
     async with aiosqlite.connect(DB_PASSWORD) as db:
         await db.execute(
-            "UPDATE base_of_holidays SET sent = 0 WHERE data = ?"
+            "UPDATE base_of_holidays SET sent = 0 WHERE date = ?"
         )
 
     await db.commit()
