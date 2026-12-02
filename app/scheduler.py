@@ -1,6 +1,6 @@
 import aiosqlite
 from datetime import datetime
-from config import DB_PASSWORD
+from app.config import DB_PASSWORD
 from bot import bot
 
 

@@ -1,7 +1,7 @@
 import asyncio
 from bot import dp, bot
-from data_base import init_db
-from scheduler import check_holidays, reset_flags
+from app.db.engine import init_db
+from app.scheduler import check_holidays, reset_flags
 from datetime import datetime
 
 

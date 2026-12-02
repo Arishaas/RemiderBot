@@ -1,5 +1,5 @@
 import aiosqlite
-from config import DB_PASSWORD, PAPA_ID
+from app.config import DB_PASSWORD, PAPA_ID
 from holiday_base import base_of_holidays
 
 

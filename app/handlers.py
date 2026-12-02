@@ -1,7 +1,7 @@
 from aiogram import types
 from bot import dp
-from data_base import add_holiday, get_holidays, delete_holiday
-from config import PAPA_ID
+from app.db.engine import add_holiday, get_holidays, delete_holiday
+from app.config import PAPA_ID
 from aiogram.types import ReplyKeyboardMarkup, KeyboardButton
 from states import AddHoliday
 from aiogram.fsm.context import FSMContext
