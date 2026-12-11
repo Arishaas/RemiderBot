@@ -1,9 +1,9 @@
 from aiogram.types import ReplyKeyboardMarkup, KeyboardButton
 
-BTN_LIST = "Список"
-BTN_ADD = "Добавить событие"
-BTN_DELETE = "Удалить событие"
-BTN_CANCEL = "Отмена"
+BTN_LIST = "📋 Список"
+BTN_ADD = "📅➕ Добавить событие"
+BTN_DELETE = "❌🗑 Удалить событие"
+BTN_CANCEL = "❌ Отмена"
 
 main_kb = ReplyKeyboardMarkup(
     keyboard=[

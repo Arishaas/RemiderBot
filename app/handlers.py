@@ -1,24 +1,18 @@
-from aiogram import types
-from bot import dp
-from app.db.engine import add_holiday, get_holidays, delete_holiday
-from app.config import PAPA_ID
-from aiogram.types import ReplyKeyboardMarkup, KeyboardButton
-from states import AddHoliday
+from aiogram import types, Router
 from aiogram.fsm.context import FSMContext
+from aiogram.filters import Command
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.repo import add_holidays, get_holidays, delete_holiday
+from app.keyboards import main_kb, BTN_ADD, BTN_DELETE, BTN_CANCEL, BTN_LIST
+from app.config import PAPA_ID
+from app.states import AddHoliday
+from app.validators import is_valid_time, is_valid_date
+
+router = Router()
 
 
-main_kb = ReplyKeyboardMarkup(
-    keyboard=[
-        [KeyboardButton(text="📋 Список")],
-        [KeyboardButton(text="📅➕ Добавить событие")],
-        [KeyboardButton(text="❌🗑 Удалить событие")],
-        [KeyboardButton(text="❌ Отмена")]
-    ],
-    resize_keyboard=True
-)
-
-
-@dp.message(commands=["start"])
+@router.message(Command("start"))
 async def start(msg: types.Message):
     if msg.from_user.id == PAPA_ID:
         await msg.answer(
@@ -28,7 +22,6 @@ async def start(msg: types.Message):
             "Но если ты хочешь еще что-то добавить - дерзай",
             reply=main_kb
         )
-        return
     else:
         await msg.answer(
             "Привет👋🏻\n\n"
@@ -42,9 +35,9 @@ async def start(msg: types.Message):
         )
 
 
-@dp.message(lambda m: m.text == "Список 📋")
-async def list_holidays(msg: types.Message):
-    holidays = await get_holidays(msg.from_user.id)
+@router.message(lambda m: m.text == BTN_LIST)
+async def list_holidays(msg: types.Message, session: AsyncSession):
+    holidays = await get_holidays(session, msg.from_user.id)
 
     if not holidays:
         await msg.answer("У тебя пока нет отмеченных праздников! 🥲\n\n Добавь их и мы начнем работу")
@@ -53,52 +46,56 @@ async def list_holidays(msg: types.Message):
     text = "Твои праздники\n\n"
 
     for h in holidays:
-        text += f"{h[0]}\n {h[1]}\n {h[2]}\n {h[3]}\n\n"
+        text += f"🎉 [{h.id}] {h.name}\n"
+        text += f"📅 {h.date} 🕐 {h.time}\n\n"
 
     await msg.answer(text)
 
 
-@dp.message(lambda m: m.text == "Добавить➕")
+@router.message(lambda m: m.text == BTN_ADD)
 async def add_help(msg: types.Message, state: FSMContext):
     await state.set_state(AddHoliday.name)
-
     await msg.answer("🖊 Введи название праздника")
 
 
-@dp.message(AddHoliday.name)
+@router.message(AddHoliday.name)
 async def add_name(msg: types.Message, state: FSMContext):
     await state.update_data(name=msg.text)
-
     await state.set_state(AddHoliday.date)
     await msg.answer("📅 Введи дату (например: 22.06)")
 
 
-@dp.message(AddHoliday.date)
-async def add_data(msg: types.Message, state: FSMContext):
-    await state.update_data(name=msg.text)
-
+@router.message(AddHoliday.date)
+async def add_date(msg: types.Message, state: FSMContext):
+    if not is_valid_date(msg.text):
+        await msg.answer("Формат даты неверный. Введи в формате ДД.ММ, например, 22.12")
+        return
+    await state.update_data(date=msg.text)
     await state.set_state(AddHoliday.time)
     await msg.answer("🕓 Введи время (например: 10:00)")
 
 
-@dp.message(AddHoliday.time)
+@router.message(AddHoliday.time)
 async def add_time(msg: types.Message, state: FSMContext):
-    await state.update_data(name=msg.text)
-
+    if not is_valid_time(msg.text):
+        await msg.answer("Неверный формат времени. Введи в формате ЧЧ:ММ, например, 15:10")
+        return
+    await state.update_data(time=msg.text)
     await state.set_state(AddHoliday.text)
     await msg.answer("📎 Введи текст напоминания")
 
 
-@dp.message(AddHoliday.text)
-async def add_text(msg: types.Message, state: FSMContext):
+@router.message(AddHoliday.text)
+async def add_text(msg: types.Message, state: FSMContext, session: AsyncSession):
     data = await state.get_data()
 
-    await add_holiday(
-        msg.from_user.id,
-        data['name'],
-        data['date'],
-        data['time'],
-        msg.text
+    await add_holidays(
+        session,
+        user_id=msg.from_user.id,
+        name=data["name"],
+        date=data["date"],
+        time=data["time"],
+        message=msg.text,
     )
 
     await msg.answer(
@@ -110,33 +107,32 @@ async def add_text(msg: types.Message, state: FSMContext):
     await state.clear()
 
 
-@dp.message(lambda m: m.text == "Отмена❌")
+@router.message(lambda m: m.text == BTN_CANCEL)
 async def cancel(msg: types.Message, state: FSMContext):
     await state.clear()
     await msg.answer("Действие отменено‼️")
 
 
-@dp.message(lambda m: m.text == "Удалить🗑")
+@router.message(lambda m: m.text == BTN_DELETE)
 async def delete_help(msg: types.Message):
     await msg.answer(
-        "Отправь ID праздника, чтобы удалить его"
+        "Отправь ID праздника, чтобы удалить его.\n"
+        "ID виден в списке праздников"
     )
 
 
-@dp.message(lambda m: m.text.isdigit())
-async def delete(msg: types.Message):
+@router.message(lambda m: m.text and m.text.isdigit())
+async def delete(msg: types.Message, session: AsyncSession):
     holiday_id = int(msg.text)
-
-    await delete_holiday(msg.from_user.id, holiday_id)
-
+    await delete_holiday(session, msg.from_user.id, holiday_id)
     await msg.answer(
         f"Праздник с ID {holiday_id} удален"
     )
 
 
-@dp.message()
+@router.message()
 async def fallback(msg: types.Message):
     await msg.answer(
         "К сожалению, я не понимаю твою команду, попробуй кнопки🥺",
-        reply_markup=main_kb
+        reply_markup=main_kb,
     )

@@ -1,40 +1,27 @@
-import aiosqlite
+from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime
-from app.config import DB_PASSWORD
-from bot import bot
+from aiogram import Bot
+
+from app.repo import get_pending_holidays, mark_sent, reset_sent_flags
 
 
-async def check_holidays():
+async def check_holidays(session: AsyncSession, bot: Bot) -> None:
     now = datetime.now()
     today = now.strftime("%d.%m")
     curr_time = now.strftime("%H:%M")
 
-    async with aiosqlite.connect(DB_PASSWORD) as db:
-        cursor = await db.execute("""
-            SELECT id, user_id, name, message
-            FROM base_of_holidays
-            WHERE date = ? AND time <= ? AND sent = 0
-        """, (today, curr_time))
+    holidays = await get_pending_holidays(session, today, curr_time)
 
-        events = await cursor.fetchall()
-
-        for event_id, user_id, name, message in events:
-            await bot.send_message(user_id, f"{name}\n{message}")
-
-            await db.execute(
-                "UPDATE base_of_holidays SET sent = 1 WHERE id = ?",
-                (event_id,)
+    for holiday in holidays:
+        try:
+            await bot.send_message(
+                holiday.user_id,
+                f"{holiday.name}\n\n{holiday.message}"
             )
+            await mark_sent(session, holiday.id)
+        except Exception as ex:
+            print(f"Ошибка отправки для user_id={holiday.user_id}: {ex}")
 
-        await db.commit()
 
-
-async def reset_flags():
-    today = datetime.now().strftime("%d.%m")
-
-    async with aiosqlite.connect(DB_PASSWORD) as db:
-        await db.execute(
-            "UPDATE base_of_holidays SET sent = 0 WHERE date = ?"
-        )
-
-    await db.commit()
+async def reset_flags(session: AsyncSession, today: str) -> None:
+    await reset_sent_flags(session, today)

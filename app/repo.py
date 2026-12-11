@@ -58,7 +58,7 @@ async def mark_sent(session: AsyncSession, holiday_id: int) -> None:
     await session.commit()
 
 
-async def reset_set_flag(session: AsyncSession, today: str) -> None:
+async def reset_sent_flags(session: AsyncSession, today: str) -> None:
     await session.execute(
         update(Holidays).where(Holidays.date == today).values(sent=0)
     )
