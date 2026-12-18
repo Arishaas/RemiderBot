@@ -27,7 +27,7 @@ async def get_holidays(session: AsyncSession, user_id: int) -> list[Holidays]:
     result = await session.execute(
         select(Holidays).where(Holidays.user_id == user_id)
     )
-    return result.scalar().al()
+    return result.scalars().all()
 
 
 async def delete_holiday(session: AsyncSession, user_id: int, holiday_id: int) -> None:
@@ -48,7 +48,7 @@ async def get_pending_holidays(session: AsyncSession, today: str, curr_time: str
             Holidays.sent == 0
         )
     )
-    return result.scalar().all()
+    return result.scalars().all()
 
 
 async def mark_sent(session: AsyncSession, holiday_id: int) -> None:

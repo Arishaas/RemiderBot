@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.repo import add_holidays, get_holidays, delete_holiday
 from app.keyboards import main_kb, BTN_ADD, BTN_DELETE, BTN_CANCEL, BTN_LIST
-from app.config import PAPA_ID
+from config import PAPA_ID
 from app.states import AddHoliday
 from app.validators import is_valid_time, is_valid_date
 

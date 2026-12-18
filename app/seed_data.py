@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.repo import add_holidays, holidays_exist
-from app.holiday_base import base_of_holidays
-from app.config import PAPA_ID
+from holiday_base import base_of_holidays
+from config import PAPA_ID
 
 
 async def seed_papa_holidays(session: AsyncSession) -> None:

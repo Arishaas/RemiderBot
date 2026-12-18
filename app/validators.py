@@ -1,7 +1,7 @@
 import re
 
 DATE_PATTERN = re.compile(r"^\d{2}\.\d{2}$")
-TIME_PATTERN = re.compile(r"^\d{2}\.\d{2}$")
+TIME_PATTERN = re.compile(r"^\d{2}:\d{2}$")
 
 
 def is_valid_date(value: str) -> bool:

@@ -5,7 +5,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 
 from app.db.engine import engine, AsyncSessionLocal
 from app.scheduler import check_holidays, reset_flags
-from app.config import BOT_TOKEN
+from config import BOT_TOKEN
 from app.db.models import Base
 from app.seed_data import seed_papa_holidays
 from app.middlewares import DbSessionMiddleware
