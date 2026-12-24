@@ -11,6 +11,10 @@ from app.seed_data import seed_papa_holidays
 from app.middlewares import DbSessionMiddleware
 from app.handlers import router
 
+import logging
+
+logging.basicConfig(level=logging.INFO)
+
 
 async def init_db() -> None:
     async with engine.begin() as connection:

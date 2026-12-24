@@ -10,6 +10,7 @@ async def seed_papa_holidays(session: AsyncSession) -> None:
         if not exists:
             await add_holidays(
                 session,
+                user_id=PAPA_ID,
                 name=h["name"],
                 date=h["date"],
                 time=h["time"],

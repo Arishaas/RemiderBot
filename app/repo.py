@@ -67,10 +67,10 @@ async def reset_sent_flags(session: AsyncSession, today: str) -> None:
 
 async def holidays_exist(session: AsyncSession, user_id: int, name: str, date: str) -> bool:
     result = await session.execute(
-        select(Holidays).where(
+        select(Holidays.id).where(
             Holidays.user_id == user_id,
             Holidays.name == name,
             Holidays.date == date,
-        )
+        ).limit(1)
     )
     return result.scalar_one_or_none() is not None

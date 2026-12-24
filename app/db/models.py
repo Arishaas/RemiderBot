@@ -15,4 +15,4 @@ class Holidays(Base):
     date = Column(String, nullable=False)
     time = Column(String, nullable=False)
     message = Column(String, nullable=False)
-    sent = Column(String, default=0, nullable=False)
+    sent = Column(Integer, default=0, nullable=False)

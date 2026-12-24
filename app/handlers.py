@@ -20,7 +20,7 @@ async def start(msg: types.Message):
             "Этот бот для тебя🤖\n"
             "В нем уже хранятся самые важные праздники\n"
             "Но если ты хочешь еще что-то добавить - дерзай",
-            reply=main_kb
+            reply_markup=main_kb
         )
     else:
         await msg.answer(
@@ -31,7 +31,7 @@ async def start(msg: types.Message):
             "-Ты можешь добавить свои даты ➕\n"
             "-А так же можно в любой момент удалить даты, если они уже не актуальны\n\n"
             "Чтобы совершить какое-то действие - просто нажми на нужную кнопку 😊",
-            reply=main_kb
+            reply_markup=main_kb
         )
 
 
